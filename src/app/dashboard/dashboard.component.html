@@ -1,0 +1,28 @@
+<!--
+  Shell de layout AdminLTE
+  - Navbar + Sidebar fijos
+  - content-wrapper: zona donde renderiza el router con padding y altura consistentes
+-->
+<app-navbar></app-navbar>
+<app-sidebar></app-sidebar>
+
+<div class="content-wrapper app-content-wrapper p-3 p-md-4"><!-- padding responsivo unificado -->
+  <!-- Cabecera opcional del dashboard. Mantener ligera para no duplicar títulos de vistas -->
+  <section class="content-header d-none d-md-block"><!-- visible solo en md+ si se necesita un encabezado de sección -->
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="h4 m-0">Bienvenidos a geolytic</h1>
+        </div>
+        <div class="col-sm-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido de rutas -->
+  <router-outlet></router-outlet>
+</div>
+
+<app-footer></app-footer>
+
+

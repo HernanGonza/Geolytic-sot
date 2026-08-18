@@ -1,0 +1,518 @@
+.form-check {
+  margin-top: 2px;
+  margin-bottom: 2px;
+
+  /* display:inline-flex;
+  max-inline-size: 250px; */
+}
+
+/* Ítem moderno de capa */
+.capa-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 12px; /* más espacio a la derecha para no tocar el scroll */
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background-color: #fff;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.capa-item:hover {
+  background-color: #f8f9fa;
+}
+
+.capa-main {
+  display: grid;
+  grid-template-columns: auto 1fr auto; /* icono | nombre | check */
+  align-items: center;
+  column-gap: 8px;
+}
+
+.capa-name {
+  font-weight: 600;
+  font-size: 0.85rem; /* tipografía un poco más pequeña para mayor densidad */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.capa-visibility .form-check-input {
+  margin-left: 8px;
+  flex: 0 0 auto;
+}
+
+.capa-visibility {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.capa-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Botones y íconos más compactos y limpios */
+.capa-actions .btn.btn-sm {
+  padding: 2px 6px;
+  line-height: 1.1;
+}
+
+.capa-actions .btn i {
+  font-size: 0.9rem;
+}
+
+.capa-color-panel {
+  padding: 4px 6px;
+  background: #f8f9fa;
+  border: 1px dashed #dee2e6;
+  border-radius: 6px;
+}
+
+.capa-color-label, .capa-transp-label {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin: 0 4px 0 0;
+}
+
+.capa-color-panel .form-control-color.capa-color-input {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #ced4da;
+}
+
+.capa-range {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
+/* Slider más visible */
+.capa-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 6px;
+}
+
+.capa-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  width: 16px;
+  height: 16px;
+  background: #0d6efd;
+  border-radius: 50%;
+  border: 1px solid #0b5ed7;
+}
+
+.capa-range::-moz-range-track {
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 6px;
+}
+
+.capa-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #0d6efd;
+  border: 1px solid #0b5ed7;
+  border-radius: 50%;
+}
+
+.capa-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.capa-icon.is-point {
+  border-radius: 50%;
+  background: #6c757d;
+}
+
+.capa-icon.is-line {
+  background: linear-gradient(90deg, #6c757d 0 50%, transparent 50% 100%);
+  height: 2px;
+  width: 16px;
+}
+
+.capa-icon.is-fill {
+  background: #6c757d;
+}
+
+.capa-icon.is-raster {
+  background: repeating-conic-gradient(#6c757d 0% 25%, #adb5bd 0% 50%) 50% / 6px 6px;
+}
+
+/* Estilos para el botón de filtro con badge */
+.btn-filter-active {
+  background-color: #007bff !important;
+  color: white !important;
+  border-color: #007bff !important;
+}
+
+.filter-badge {
+  font-size: 0.65rem;
+  padding: 0.25em 0.5em;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+/* Estilos mejorados para plantillas */
+.plantilla-card {
+  transition: all 0.3s ease;
+  border: 2px solid #dee2e6;
+}
+
+.plantilla-card:hover {
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  border-color: #007bff;
+}
+
+.plantilla-card.selected {
+  border-color: #28a745 !important;
+  border-width: 3px !important;
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  background-color: #f8fff9;
+}
+
+/* Estructura del card con layout fijo */
+.plantilla-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+}
+
+.plantilla-header {
+  flex: 0 0 auto;
+  height: 90px; /* Altura fija para título + descripción */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.plantilla-preview-container {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  margin: 16px 0;
+}
+
+.plantilla-card .card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #212529;
+  line-height: 1.3;
+}
+
+.plantilla-title {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: #212529;
+  line-height: 1.4;
+  min-height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.plantilla-description {
+  font-size: 0.95rem;
+  color: #6c757d;
+  line-height: 1.4;
+  margin: 0;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 2.5rem;
+  max-height: 2.5rem;
+}
+
+.plantilla-props {
+  font-size: 0.9rem;
+}
+
+.plantilla-props .badge {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.plantilla-props .badge strong {
+  font-weight: 600;
+  color: #007bff;
+}
+
+/* Estilos para previews de plantillas */
+.plantilla-preview {
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+}
+
+.line-preview {
+  width: 100%;
+  background-color: #007bff; /* Color por defecto si no se especifica */
+  border-radius: 2px;
+}
+
+/* El color se establece dinámicamente desde el HTML, no desde CSS */
+
+.fill-preview {
+  width: 80px;
+  height: 80px;
+  background-color: #007bff; /* Color por defecto si no se especifica */
+  border-radius: 6px;
+  margin: 0;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+/* El color se establece dinámicamente desde el HTML, no desde CSS */
+
+.circle-preview {
+  background-color: #007bff; /* Color por defecto si no se especifica */
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  /* El borde se establece dinámicamente desde el HTML */
+}
+
+/* El color se establece dinámicamente desde el HTML, no desde CSS */
+
+/* Mejorar apariencia de sliders */
+.form-range {
+  height: 8px;
+  background: transparent;
+}
+
+/* Track (barra) del slider - WebKit browsers */
+.form-range::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  background: #dee2e6;
+  border: 1px solid #adb5bd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Track (barra) del slider - Firefox */
+.form-range::-moz-range-track {
+  width: 100%;
+  height: 6px;
+  background: #dee2e6;
+  border: 1px solid #adb5bd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Thumb (control deslizante) - WebKit browsers */
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: #007bff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  cursor: pointer;
+  margin-top: -9px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.form-range::-webkit-slider-thumb:hover {
+  background: #0056b3;
+  transform: scale(1.1);
+  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.4);
+}
+
+.form-range::-webkit-slider-thumb:active {
+  background: #004085;
+  transform: scale(1.15);
+}
+
+/* Thumb (control deslizante) - Firefox */
+.form-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: #007bff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.form-range::-moz-range-thumb:hover {
+  background: #0056b3;
+  transform: scale(1.1);
+  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.4);
+}
+
+.form-range::-moz-range-thumb:active {
+  background: #004085;
+  transform: scale(1.15);
+}
+
+/* Asegurar que el fondo del slider sea visible */
+.form-range:focus {
+  outline: none;
+}
+
+.form-range:focus::-webkit-slider-runnable-track {
+  background: #ced4da;
+  border-color: #007bff;
+}
+
+.form-range:focus::-moz-range-track {
+  background: #ced4da;
+  border-color: #007bff;
+}
+
+/* Grupo con preview al lado del slider */
+.range-group {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #dee2e6; /* contorno para diferenciar del fondo */
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.range-preview-line {
+  width: 40px;
+  background-color: #007bff;
+  border-radius: 2px;
+}
+
+.range-preview-rect {
+  width: 36px;
+  height: 24px;
+  background-color: #ffffff;
+  border-style: solid;
+  border-color: #000000;
+  border-width: 1px;
+  border-radius: 4px;
+}
+
+.range-preview-circle {
+  width: 10px;
+  height: 10px;
+  background-color: #007bff;
+  border: 2px solid #0056b3;
+  border-radius: 50%;
+}
+
+/* Estilo para botones de tipo de línea */
+.btn-group .btn {
+  padding: 15px 10px;
+}
+
+/* Color picker styling */
+.form-control-color {
+  width: 100%;
+  height: 50px;
+}
+
+.form-control-color-lg {
+  width: 80px;
+  height: 50px;
+  cursor: pointer;
+}
+
+/* Mejoras adicionales para formulario */
+.form-label {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-control-lg {
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.form-text {
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Contenedor del slider para mejor visibilidad */
+.slider-container {
+  padding: 12px 8px;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.slider-container .form-range {
+  margin: 0;
+}
+
+/* Asegurar z-index correcto para modales */
+:host ::ng-deep .modal {
+  z-index: 1055 !important;
+  pointer-events: auto !important;
+}
+
+:host ::ng-deep .modal-backdrop {
+  z-index: 1050 !important;
+}
+
+/* Asegurar que el modal esté encima del backdrop */
+:host ::ng-deep .modal.show {
+  z-index: 1055 !important;
+  display: block !important;
+}
+
+/* Asegurar que el diálogo del modal sea interactuable */
+:host ::ng-deep .modal-dialog {
+  z-index: 1056 !important;
+  pointer-events: auto !important;
+  position: relative;
+}
+
+:host ::ng-deep .modal-content {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1057 !important;
+}
+
+/* Asegurar que el color picker se vea por encima del mapa y panel */
+::ng-deep .cp-color-picker {
+  z-index: 3000 !important;
+}

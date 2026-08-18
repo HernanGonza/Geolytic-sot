@@ -1,0 +1,130 @@
+<div class="login-page login-view registro-view">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="card card-outline card-primary">
+                <div class="card-header text-center registro-header">
+                    <img width="100%" src="assets/Logotipo.png" alt="Logo"/>
+                </div>
+                <div class="card-body registro-body">
+                    <img width="100%" src="assets/linea.png" alt="Divider"/>
+                    <h2 class="title">Registra tu cuenta</h2>
+                    <p class="subtitle">Crea una cuenta para acceder a la plataforma</p>
+                    
+                    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="registro-form">
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-2"></i>Usuario
+                            </label>
+                            <input 
+                                type="text" 
+                                id="username"
+                                class="form-control" 
+                                formControlName="username" 
+                                placeholder="Ingresa tu nombre de usuario"
+                                [class.is-invalid]="form.get('username')?.invalid && form.get('username')?.touched"
+                                required/>
+                            <div *ngIf="form.get('username')?.invalid && form.get('username')?.touched" class="invalid-feedback">
+                                <div *ngIf="form.get('username')?.hasError('required')">El usuario es obligatorio</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password"
+                                class="form-control" 
+                                formControlName="password" 
+                                placeholder="Mínimo 8 caracteres con mayúscula"
+                                [class.is-invalid]="form.get('password')?.invalid && form.get('password')?.touched"
+                                required/>
+                            <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="invalid-feedback">
+                                <div *ngIf="form.get('password')?.hasError('required')">La contraseña es requerida</div>
+                                <div *ngIf="form.get('password')?.hasError('minlength')">La contraseña debe tener al menos 8 caracteres</div>
+                                <div *ngIf="form.get('password')?.hasError('hasUpperCase')">La contraseña debe contener al menos una mayúscula</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Confirmar Contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                id="confirmPassword"
+                                class="form-control" 
+                                formControlName="confirmPassword" 
+                                placeholder="Repite tu contraseña"
+                                [class.is-invalid]="(form.get('confirmPassword')?.invalid || form.errors?.['mismatch']) && form.get('confirmPassword')?.touched"
+                                required/>
+                            <div *ngIf="form.get('confirmPassword')?.invalid && form.get('confirmPassword')?.touched" class="invalid-feedback">
+                                <div *ngIf="form.get('confirmPassword')?.hasError('required')">La confirmación de contraseña es requerida</div>
+                                <div *ngIf="form.get('confirmPassword')?.hasError('minlength')">La contraseña debe tener al menos 8 caracteres</div>
+                                <div *ngIf="form.get('confirmPassword')?.hasError('hasUpperCase')">La contraseña debe contener al menos una mayúscula</div>
+                            </div>
+                            <div *ngIf="form.errors?.['mismatch'] && form.get('confirmPassword')?.touched" class="invalid-feedback">
+                                Las contraseñas no coinciden
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nombre_persona" class="form-label">
+                                <i class="fas fa-id-card me-2"></i>Nombre Completo
+                            </label>
+                            <input 
+                                type="text" 
+                                id="nombre_persona"
+                                class="form-control" 
+                                formControlName="nombre_persona" 
+                                placeholder="Ingresa tu nombre completo"
+                                [class.is-invalid]="form.get('nombre_persona')?.invalid && form.get('nombre_persona')?.touched"
+                                required/>
+                            <div *ngIf="form.get('nombre_persona')?.invalid && form.get('nombre_persona')?.touched" class="invalid-feedback">
+                                El nombre es obligatorio
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Correo Electrónico
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email"
+                                class="form-control" 
+                                formControlName="email" 
+                                placeholder="ejemplo@correo.com"
+                                [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched"
+                                required/>
+                            <div *ngIf="form.get('email')?.touched && form.get('email')?.invalid" class="invalid-feedback">
+                                <div *ngIf="form.get('email')?.errors?.['required']">El email es obligatorio</div>
+                                <div *ngIf="form.get('email')?.errors?.['email']">Debe ingresar un email válido</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-4">
+                            <div class="col-12">
+                                <button 
+                                    type="submit" 
+                                    class="btn btn-primary btn-registrar" 
+                                    [disabled]="form.invalid">
+                                    <i class="fas fa-user-plus me-2"></i>Registrar
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <button 
+                                    type="button" 
+                                    (click)="volver()" 
+                                    class="btn btn-secondary btn-volver">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

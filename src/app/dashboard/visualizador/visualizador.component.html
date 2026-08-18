@@ -1,0 +1,551 @@
+<app-navbar *ngIf="!snapshotMode"></app-navbar>
+<app-sidebar *ngIf="!snapshotMode"></app-sidebar>
+
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+
+<div class="content-wrapper" [class.snapshot-content]="snapshotMode">
+  <div id="div-map" class="map-container" [class.snapshot-map]="snapshotMode"></div>
+
+  <app-visualizadorcapas
+    *ngIf="!snapshotMode"
+    (atributosEmitidos)="mostrarAtributos($event)"
+    (generateSnapshot)="generateSnapshotLink()"
+  ></app-visualizadorcapas>
+  
+  <!-- Componente de progreso para carga de capas grandes -->
+  <app-loading></app-loading>
+</div>
+<!-- Modal de Estilos de Mapa Modernizado -->
+<div class="modal fade" id="miModalCapasBase" tabindex="-1" aria-labelledby="mapStyleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modern-modal">
+      <div class="modal-header modern-header">
+        <div class="header-content">
+          <h5 class="modal-title" id="mapStyleModalLabel">
+            <i class="fas fa-globe me-2"></i>Seleccionar estilo de mapa
+          </h5>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+      <div class="modal-body modern-body">
+        <div class="map-styles-grid">
+          <div class="style-option" (click)="changeStyle('OSM')">
+            <div class="style-icon">
+              <i class="fas fa-map"></i>
+            </div>
+            <div class="style-name">OpenStreetMap</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('argenmap')">
+            <div class="style-icon">
+              <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <div class="style-name">ArgenMap</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('argenmapgris')">
+            <div class="style-icon">
+              <i class="fas fa-map-marked-alt" style="color: #6c757d;"></i>
+            </div>
+            <div class="style-name">ArgenMap gris</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('argenmaposcuro')">
+            <div class="style-icon">
+              <i class="fas fa-map-marked-alt" style="color: #212529;"></i>
+            </div>
+            <div class="style-name">ArgenMap oscuro</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('argenmaptopo')">
+            <div class="style-icon">
+              <i class="fas fa-mountain"></i>
+            </div>
+            <div class="style-name">ArgenMap Topo</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('watermark')">
+            <div class="style-icon">
+              <i class="fas fa-palette"></i>
+            </div>
+            <div class="style-name">Acuarela</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('arcgis')">
+            <div class="style-icon">
+              <i class="fas fa-satellite"></i>
+            </div>
+            <div class="style-name">ESRI Satélite</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('GSatelite')">
+            <div class="style-icon">
+              <i class="fas fa-satellite-dish"></i>
+            </div>
+            <div class="style-name">Google Satélite</div>
+          </div>
+          
+          <div class="style-option" (click)="changeStyle('streets')">
+            <div class="style-icon">
+              <i class="fas fa-road"></i>
+            </div>
+            <div class="style-name">Simple</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer modern-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal WMS Modernizado -->
+<div
+  class="modal fade"
+  id="WMSModal"
+  tabindex="-1"
+  aria-labelledby="wmsModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modern-modal">
+      <div class="modal-header modern-header">
+        <div class="header-content">
+          <h5 class="modal-title" id="wmsModalLabel">
+            <i class="fas fa-layer-group me-2"></i>Agregar Capa WMS Externa
+          </h5>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+      <div class="modal-body modern-body">
+        <form [formGroup]="form_WMS" (ngSubmit)="pasaCapaWMS()">
+          <!-- Nombre de la capa -->
+          <div class="mb-4">
+            <label for="nombreWMS" class="form-label fw-semibold">
+              <i class="fas fa-tag me-2 text-primary"></i>Nombre para la capa
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-font"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                id="nombreWMS"
+                formControlName="nombreWMS"
+                placeholder="Ej: Capa Satelital"
+                [class.is-invalid]="form_WMS.get('nombreWMS')?.invalid && form_WMS.get('nombreWMS')?.touched"
+                [class.is-valid]="form_WMS.get('nombreWMS')?.valid && form_WMS.get('nombreWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('nombreWMS')?.invalid && form_WMS.get('nombreWMS')?.touched">
+              El nombre de la capa es requerido
+            </div>
+          </div>
+
+          <!-- URL del servicio -->
+          <div class="mb-4">
+            <label for="URLWMS" class="form-label fw-semibold">
+              <i class="fas fa-link me-2 text-primary"></i>URL del servicio
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-globe"></i>
+              </span>
+              <input
+                type="url"
+                class="form-control"
+                id="URLWMS"
+                formControlName="URLWMS"
+                placeholder="https://ejemplo.com/geoserver/wms"
+                [class.is-invalid]="form_WMS.get('URLWMS')?.invalid && form_WMS.get('URLWMS')?.touched"
+                [class.is-valid]="form_WMS.get('URLWMS')?.valid && form_WMS.get('URLWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('URLWMS')?.hasError('required') && form_WMS.get('URLWMS')?.touched">
+              La URL del servicio es requerida
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('URLWMS')?.hasError('pattern') && form_WMS.get('URLWMS')?.touched">
+              La URL debe comenzar con http:// o https://
+            </div>
+            <small class="form-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>Ingrese la URL completa del servicio WMS
+            </small>
+          </div>
+
+          <!-- Recurso (Capa) -->
+          <div class="mb-3">
+            <label for="capaWMS" class="form-label fw-semibold">
+              <i class="fas fa-map me-2 text-primary"></i>Recurso (Capa)
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-layer-group"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                id="capaWMS"
+                formControlName="capaWMS"
+                placeholder="Ej: nombre_capa_wms"
+                [class.is-invalid]="form_WMS.get('capaWMS')?.invalid && form_WMS.get('capaWMS')?.touched"
+                [class.is-valid]="form_WMS.get('capaWMS')?.valid && form_WMS.get('capaWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('capaWMS')?.invalid && form_WMS.get('capaWMS')?.touched">
+              El nombre del recurso es requerido
+            </div>
+            <small class="form-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>Nombre de la capa en el servidor WMS
+            </small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer modern-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="pasaCapaWMS()"
+          [disabled]="form_WMS.invalid"
+        >
+          <i class="fas fa-plus-circle me-2"></i>Agregar Capa
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="DetalleModal"
+  tabindex="-1"
+  aria-labelledby="exampleModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fs-5" id="exampleModalLabel">Detalle</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-dismiss="modal"
+          aria-label="Close"
+        >
+          <span aria-hidden="true">x</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Iterar sobre featuresArray y mostrar los detalles -->
+        <div *ngFor="let feature of featuresArray">
+          <p><strong>ID:</strong> {{ feature.id }}</p>
+          <p><strong>Tipo:</strong> {{ feature.tipo }}</p>
+          <p><strong>Diámetro:</strong> {{ feature.diametro }} mm</p>
+          <p><strong>Material:</strong> {{ feature.material }}</p>
+          <p><strong>Fecha:</strong> {{ feature.fecha }}</p>
+          <p><strong>Profundidad:</strong> {{ feature.profundidad }} m</p>
+          <p><strong>Longitud:</strong> {{ feature.longitud }} m</p>
+          <p><strong>Comentario:</strong> {{ feature.comentario || "N/A" }}</p>
+          <p><strong>Capa:</strong> {{ feature.layer }}</p>
+          <p><strong>Coordenadas:</strong></p>
+          <ul>
+            <li *ngFor="let coord of feature.coordinates">
+              Lat: {{ coord[1] }}, Lng: {{ coord[0] }}
+            </li>
+          </ul>
+          <hr />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+          Cerrar
+        </button>
+        <!-- <button type="button" (click)="pasaCapaWMS()" class="btn btn-primary" data-dismiss="modal">Agregar</button> -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Filtros Modernizado -->
+<div
+  class="modal fade"
+  id="modalFiltros"
+  tabindex="-1"
+  aria-labelledby="atributosModalLabel"
+  aria-hidden="true"
+  *ngIf="!snapshotMode"
+>
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content modern-modal">
+      <!-- Header Mejorado -->
+      <div class="modal-header modern-header">
+        <div class="header-content">
+          <h5 class="modal-title">
+            <i class="fas fa-filter"></i>Filtrar por Atributos
+          </h5>
+          <span class="badge bg-primary ms-2" *ngIf="filtros.length > 0">
+            {{ filtros.length }} filtro{{ filtros.length !== 1 ? 's' : '' }}
+          </span>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+
+      <div class="modal-body modern-body">
+        <!-- Toolbar de Acciones -->
+        <div class="filters-toolbar mb-3">
+          <div class="toolbar-left">
+            <button class="btn btn-primary btn-sm" (click)="agregarFiltro()">
+              <i class="fas fa-plus-circle"></i> Agregar Filtro
+            </button>
+            <button 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="limpiarTodosFiltros()"
+              *ngIf="filtros.length > 0">
+              <i class="fas fa-eraser"></i> Limpiar Todo
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje cuando no hay filtros -->
+        <div class="empty-state text-center py-5" *ngIf="filtros.length === 0">
+          <i class="fas fa-filter fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No hay filtros configurados</p>
+          <p class="text-muted small">Haz clic en "Agregar Filtro" para comenzar</p>
+        </div>
+
+        <!-- Lista de Filtros con Cards -->
+        <div class="filters-container">
+          <div 
+            *ngFor="let filtro of filtros; let i = index; let first = first"
+            class="filter-card"
+            [@filterAnimation]>
+            
+            <!-- Header del Card -->
+            <div class="filter-card-header" [ngClass]="'type-' + getTipoUI(filtro.atributo?.tipo)">
+              <div class="filter-number">
+                <i class="fas fa-hashtag"></i>{{ i + 1 }}
+              </div>
+              <div class="filter-type-badge" *ngIf="filtro.atributo">
+                <i [class]="getIconoTipoUI(filtro.atributo.tipo)"></i>
+                {{ getNombreTipoUI(filtro.atributo.tipo) }}
+              </div>
+              <div class="ms-auto">
+                <button 
+                  class="btn btn-sm btn-link p-0 me-2" 
+                  (click)="duplicarFiltro(i)"
+                  title="Duplicar filtro">
+                  <i class="fas fa-copy"></i>
+                </button>
+                <button 
+                  class="btn btn-sm btn-link p-0" 
+                  (click)="eliminarFiltro(i)"
+                  title="Eliminar filtro">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Contenido del Card -->
+            <div class="filter-card-body">
+              <div class="row g-3">
+                <!-- Atributo -->
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">
+                    <i class="fas fa-tag"></i>Atributo
+                  </label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="filtro.atributo"
+                    (change)="onAtributoChange(i)"
+                    [attr.aria-label]="'Seleccionar atributo para filtro ' + (i + 1)">
+                    <option [ngValue]="null" disabled>Seleccionar atributo...</option>
+                    <option *ngFor="let attr of atributosFinales" [ngValue]="attr">
+                      <i [class]="getIconoTipoUI(attr.tipo)"></i>
+                      {{ attr.nombre }} ({{ getNombreTipoUI(attr.tipo) }})
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Operador -->
+                <div class="col-md-4" *ngIf="filtro.atributo?.tipo !== 'date'">
+                  <label class="form-label fw-semibold">
+                    <i class="fas fa-equals"></i>Operador
+                  </label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="filtro.operador"
+                    [attr.aria-label]="'Seleccionar operador para filtro ' + (i + 1)"
+                    [title]="filtro.operador === 'ILIKE' ? 'ILIKE (Contiene, sin distinción de mayúsculas)' : ''">
+                    <option value="=">=  (Igual a)</option>
+                    <option value=">">&gt; (Mayor que)</option>
+                    <option value="<">&lt; (Menor que)</option>
+                    <option value=">=">&gt;= (Mayor o igual)</option>
+                    <option value="<=">&lt;= (Menor o igual)</option>
+                    <option value="<>">≠ (Diferente de)</option>
+                    <option value="LIKE">LIKE (Contiene)</option>
+                    <option value="ILIKE" title="ILIKE (Contiene, sin distinción de mayúsculas)">ILIKE (Sin distinción may/min)</option>
+                  </select>
+                </div>
+
+                <!-- Valor -->
+                <div [class.col-md-4]="filtro.atributo?.tipo !== 'date'" 
+                     [class.col-md-8]="filtro.atributo?.tipo === 'date'">
+                  <label class="form-label fw-semibold">
+                    <i class="fas fa-keyboard"></i>Valor
+                  </label>
+                  
+                  <ng-container [ngSwitch]="filtro.atributo?.tipo">
+                    <!-- String -->
+                    <div *ngSwitchCase="'string'" class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-font"></i>
+                      </span>
+                      <input 
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="filtro.valor"
+                        placeholder="Ingrese texto a buscar..."
+                        [attr.aria-label]="'Valor para filtro ' + (i + 1)" />
+                    </div>
+
+                    <!-- Number -->
+                    <div *ngSwitchCase="'number'" class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-hashtag"></i>
+                      </span>
+                      <input 
+                        type="number"
+                        class="form-control"
+                        [(ngModel)]="filtro.valor"
+                        placeholder="Ingrese un número..."
+                        [attr.aria-label]="'Valor numérico para filtro ' + (i + 1)" />
+                    </div>
+
+                    <!-- Date -->
+                    <div *ngSwitchCase="'date'" class="date-range-container">
+                      <div class="row g-2">
+                        <div class="col-md-6">
+                          <div class="input-group">
+                            <span class="input-group-text">
+                              <i class="fas fa-calendar-alt"></i>
+                            </span>
+                            <input 
+                              type="date" 
+                              class="form-control"
+                              [(ngModel)]="filtro.valor"
+                              placeholder="Desde"
+                              [attr.aria-label]="'Fecha desde para filtro ' + (i + 1)" />
+                          </div>
+                          <small class="text-muted">Fecha desde</small>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="input-group">
+                            <span class="input-group-text">
+                              <i class="fas fa-calendar-check"></i>
+                            </span>
+                            <input 
+                              type="date" 
+                              class="form-control"
+                              [(ngModel)]="filtro.valor2"
+                              placeholder="Hasta"
+                              [attr.aria-label]="'Fecha hasta para filtro ' + (i + 1)" />
+                          </div>
+                          <small class="text-muted">Fecha hasta</small>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Boolean -->
+                    <div *ngSwitchCase="'boolean'" class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-check-circle"></i>
+                      </span>
+                      <select 
+                        class="form-select"
+                        [(ngModel)]="filtro.valor"
+                        [attr.aria-label]="'Valor booleano para filtro ' + (i + 1)">
+                        <option [ngValue]="true">
+                          <i class="fas fa-check"></i> Verdadero (Sí)
+                        </option>
+                        <option [ngValue]="false">
+                          <i class="fas fa-times"></i> Falso (No)
+                        </option>
+                      </select>
+                    </div>
+
+                    <!-- Default -->
+                    <div *ngSwitchDefault class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-keyboard"></i>
+                      </span>
+                      <input 
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="filtro.valor"
+                        placeholder="Ingrese un valor..."
+                        [attr.aria-label]="'Valor para filtro ' + (i + 1)" />
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Mejorado -->
+      <div class="modal-footer modern-footer">
+        <div class="footer-info">
+          <span class="text-muted" *ngIf="filtros.length > 0">
+            <i class="fas fa-info-circle"></i>
+            {{ filtros.length }} filtro{{ filtros.length !== 1 ? 's' : '' }} configurado{{ filtros.length !== 1 ? 's' : '' }}
+          </span>
+          <span class="text-muted" *ngIf="resultadosEstimados !== null">
+            <i class="fas fa-database"></i>
+            Resultados estimados: <strong>{{ resultadosEstimados }}</strong>
+          </span>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button 
+            class="btn btn-success" 
+            (click)="enviarFiltros()"
+            [disabled]="filtrosIncompletos || aplicandoFiltros">
+            <span *ngIf="!aplicandoFiltros">
+              <i class="fas fa-check"></i> Aplicar Filtros
+            </span>
+            <span *ngIf="aplicandoFiltros">
+              <span class="spinner-border spinner-border-sm"></span>
+              Aplicando...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="!snapshotMode" #distanciaTotal class="distancia-box">Distancia total: 0 m</div>
+<app-footer *ngIf="!snapshotMode"></app-footer>

@@ -1,0 +1,97 @@
+<!-- Componente de progreso para carga de capas grandes -->
+<div class="progress-container" *ngIf="showProgress || showError">
+  
+  <!-- Estado de carga -->
+  <div class="progress-card" [ngClass]="getStatusClass()" *ngIf="showProgress">
+    <div class="progress-header">
+      <div class="progress-icon">
+        <i class="fas fa-spinner fa-spin" *ngIf="progressState.status === 'loading'"></i>
+        <i class="fas fa-check-circle" *ngIf="progressState.status === 'completed'"></i>
+      </div>
+      <div class="progress-title">
+        <h4>{{ getStatusText() }}</h4>
+        <p class="progress-details" *ngIf="getProgressDetails()">{{ getProgressDetails() }}</p>
+      </div>
+    </div>
+
+    <!-- Barra de progreso para capas grandes -->
+    <div class="progress-bar-container" *ngIf="shouldShowProgressBar()">
+      <div class="progress-bar">
+        <div class="progress-bar-fill" [style.width]="getProgressBarWidth()"></div>
+      </div>
+      <div class="progress-percentage">{{ progressState.percentage }}%</div>
+    </div>
+
+    <!-- Información de lotes -->
+    <div class="page-info" *ngIf="shouldShowPageInfo()">
+      <div class="page-stats">
+        <span class="stat-item">
+          <i class="fas fa-layer-group"></i>
+          Lote {{ progressState.completedLotes }} de {{ progressState.totalPages }}
+        </span>
+        <span class="stat-item">
+          <i class="fas fa-database"></i>
+          {{ progressState.loadedRecords | number }} / {{ progressState.totalRecords | number }} registros
+        </span>
+      </div>
+    </div>
+
+    <!-- Botón de cancelar para cargas en progreso -->
+    <div class="cancel-section" *ngIf="progressState.status === 'loading'">
+      <button class="cancel-button" (click)="cancelLoad()">
+        <i class="fas fa-times-circle"></i>
+        Cancelar carga
+      </button>
+    </div>
+
+    <!-- Información adicional para capas completadas -->
+    <div class="completion-info" *ngIf="progressState.status === 'completed'">
+      <div class="success-message">
+        <i class="fas fa-check"></i>
+        Capa cargada exitosamente
+      </div>
+      <div class="layer-stats">
+        <span class="stat-badge">
+          <i class="fas fa-layer-group"></i>
+          {{ progressState.layerName }}
+        </span>
+        <span class="stat-badge">
+          <i class="fas fa-chart-bar"></i>
+          {{ progressState.totalRecords | number }} registros
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado de error -->
+  <div class="error-card" *ngIf="showError">
+    <div class="error-header">
+      <div class="error-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="error-content">
+        <h4>Error en la carga</h4>
+        <p class="error-message">{{ progressState.errorMessage }}</p>
+      </div>
+      <button class="close-button" (click)="closeError()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Estado de cancelado -->
+  <div class="cancelled-card" *ngIf="progressState.status === 'cancelled' && !showProgress">
+    <div class="cancelled-header">
+      <div class="cancelled-icon">
+        <i class="fas fa-ban"></i>
+      </div>
+      <div class="cancelled-content">
+        <h4>Carga cancelada</h4>
+        <p class="cancelled-message">{{ progressState.layerName }} - Operación cancelada por el usuario</p>
+      </div>
+      <button class="close-button" (click)="closeCancelled()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+</div>

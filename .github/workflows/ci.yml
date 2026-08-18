@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  NODE_VERSION: 16
+  CI: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Angular CLI
+        run: npx ng version
+
+      - name: Run tests (Karma headless)
+        run: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage --source-map=false
+        continue-on-error: false
+
+      - name: Check coverage thresholds
+        run: |
+          if [ -f "coverage/geolytic/coverage-summary.json" ]; then
+            echo "Checking coverage thresholds..."
+            LINES_COV=$(node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('coverage/geolytic/coverage-summary.json'));console.log(Math.round(data.total.lines.pct));")
+            STATEMENTS_COV=$(node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('coverage/geolytic/coverage-summary.json'));console.log(Math.round(data.total.statements.pct));")
+            BRANCHES_COV=$(node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('coverage/geolytic/coverage-summary.json'));console.log(Math.round(data.total.branches.pct));")
+            FUNCTIONS_COV=$(node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('coverage/geolytic/coverage-summary.json'));console.log(Math.round(data.total.functions.pct));")
+            
+            echo "Current coverage:"
+            echo "  Lines: ${LINES_COV}% (threshold: 36%)"
+            echo "  Statements: ${STATEMENTS_COV}% (threshold: 37%)"
+            echo "  Branches: ${BRANCHES_COV}% (threshold: 24%)"
+            echo "  Functions: ${FUNCTIONS_COV}% (threshold: 47%)"
+            
+            FAILED=0
+            if [ "$LINES_COV" -lt 36 ]; then
+              echo "❌ Lines coverage ${LINES_COV}% is below threshold of 36%"
+              FAILED=1
+            fi
+            if [ "$STATEMENTS_COV" -lt 37 ]; then
+              echo "❌ Statements coverage ${STATEMENTS_COV}% is below threshold of 37%"
+              FAILED=1
+            fi
+            if [ "$BRANCHES_COV" -lt 24 ]; then
+              echo "❌ Branches coverage ${BRANCHES_COV}% is below threshold of 24%"
+              FAILED=1
+            fi
+            if [ "$FUNCTIONS_COV" -lt 47 ]; then
+              echo "❌ Functions coverage ${FUNCTIONS_COV}% is below threshold of 47%"
+              FAILED=1
+            fi
+            
+            if [ "$FAILED" -eq 0 ]; then
+              echo "✅ All coverage thresholds met"
+            else
+              exit 1
+            fi
+          else
+            echo "⚠️ Coverage report not found"
+          fi
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 30
+
+      - name: Build (production)
+        run: npx ng build --configuration production
+        continue-on-error: false
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-geolytic
+          path: dist/geolytic
+          retention-days: 7
+

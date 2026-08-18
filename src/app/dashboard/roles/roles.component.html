@@ -1,0 +1,214 @@
+<app-navbar></app-navbar>
+<app-sidebar></app-sidebar>
+<div class="content-wrapper">
+    <section class="content">
+      
+        <section class="content-header">
+          <div class="container-fluid">
+            <div class="row mb-2">
+              <div class="col-sm-6">
+                <h1>Roles</h1>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                  <!-- Breadcrumb content -->
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Default box -->
+        <div class="roles-container">
+          <div class="roles-card-header">
+            <h3 class="roles-card-title">Lista de Roles</h3>
+            <button class="roles-btn-new" (click)="nuevoRol()">
+              <i class="fas fa-plus"></i>
+              Nuevo Rol
+            </button>
+          </div>
+          <div class="roles-table-wrapper">
+            <table class="roles-table">
+              <thead>
+                <tr>
+                  <th>ID Rol</th>
+                  <th>Descripción</th>
+                  <th>Fecha y Hora de Creación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let rol of roles">
+                  <td>{{rol.id_rol}}</td>
+                  <td>{{rol.descripcion}}</td>
+                  <td>{{rol.fecha_hora_creacion}}</td>
+                  <td>
+                    <div class="roles-actions">
+                      <button 
+                        class="roles-btn roles-btn-primary" 
+                        (click)="editarRol(rol)"
+                        title="Editar rol"
+                      >
+                        <i class="fas fa-edit"></i>
+                        Editar
+                      </button>
+                      <button 
+                        class="roles-btn roles-btn-warning" 
+                        (click)="capasRol(rol)"
+                        title="Gestionar capas del rol"
+                      >
+                        <i class="fas fa-layer-group"></i>
+                        Capas
+                      </button>
+                      <button 
+                        class="roles-btn roles-btn-danger" 
+                        (click)="eliminarRol(rol.id_rol)"
+                        title="Eliminar rol"
+                      >
+                        <i class="fas fa-trash"></i>
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="roles-card-footer">Geolytic Vises</div>
+        </div>
+    </section>
+    <!-- /.content -->
+</div>
+
+<!-- Modal para Crear/Editar Rol -->
+<div
+  class="roles-modal"
+  [ngClass]="{ show: showModal }"
+  tabindex="-1"
+  *ngIf="showModal"
+>
+  <div class="roles-modal-backdrop" (click)="cerrarModal()"></div>
+  <div class="roles-modal-dialog">
+    <div class="roles-modal-content">
+      <div class="roles-modal-header">
+        <h5 class="roles-modal-title" id="rolModalLabel">{{accion}} Rol</h5>
+        <button
+          type="button"
+          class="roles-modal-close"
+          aria-label="Close"
+          (click)="cerrarModal()"
+        >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="roles-modal-body">
+        <form id="rolForm" class="roles-form" [formGroup]="form" (ngSubmit)="accion_form()">
+          <div class="roles-form-group">
+            <label class="roles-form-label">Descripción</label>
+            <input 
+              type="text" 
+              class="roles-form-control" 
+              formControlName="descripcion" 
+              required
+              placeholder="Ingrese la descripción del rol"
+            />
+          </div>
+          <input type="hidden" formControlName="id_rol" />
+          <button 
+            type="submit" 
+            [disabled]="form.invalid" 
+            class="roles-form-submit"
+          >
+            <i class="fas fa-save"></i>
+            Guardar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal de Capas del Rol -->
+<div
+  class="roles-modal"
+  [ngClass]="{ show: showModalCapas }"
+  tabindex="-1"
+  *ngIf="showModalCapas"
+>
+  <div class="roles-modal-backdrop" (click)="cerrarModalCapas()"></div>
+  <div class="roles-modal-dialog">
+    <div class="roles-modal-content">
+      <div class="roles-modal-header">
+        <h5 class="roles-modal-title" id="rolModalLabel">Capas del rol</h5>
+        <button
+          type="button"
+          class="roles-modal-close"
+          (click)="cerrarModalCapas()"
+          aria-label="Close"
+        >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="roles-modal-body">
+        <div class="roles-capas-selector">
+          <label class="roles-form-label">Capas disponibles</label>
+          <select
+            [(ngModel)]="capaSeleccionada"
+            class="roles-capas-select"
+          >
+            <option value="">Seleccionar capa</option>
+            <option
+              *ngFor="let capas of capassinasignar"
+              [value]="capas.nombre"
+            >
+              {{ capas.nombre }}
+            </option>
+          </select>
+          <button
+            class="roles-btn-add"
+            (click)="agregarCapasRol()"
+            title="Agregar capa"
+          >
+            +
+          </button>
+        </div>
+
+        <div class="roles-form-group">
+          <label class="roles-form-label">Capas Asignadas</label>
+          <div class="roles-capas-table-wrapper">
+            <table class="roles-capas-table">
+              <thead>
+                <tr>
+                  <th>Nombre de Capa</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="!capasRoles || capasRoles.length === 0">
+                  <td colspan="2" class="roles-capas-empty">
+                    Sin capas relacionadas
+                  </td>
+                </tr>
+                <tr *ngFor="let cb of capasRoles">
+                  <td>{{cb.nombre_capa}}</td>
+                  <td>
+                    <button
+                      class="roles-btn-remove"
+                      (click)="eliminarCapasRol(cb)"
+                      title="Eliminar capa"
+                    >
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

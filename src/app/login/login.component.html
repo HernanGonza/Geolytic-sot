@@ -1,0 +1,84 @@
+<div class="login-page login-view">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="card card-outline card-primary">
+                <div class="card-header text-center login-header">
+                    <img width="100%" src="assets/Logotipo.png" alt="Logo"/>
+                </div>
+                <div class="card-body login-body">
+                    <img width="100%" src="assets/linea.png" alt="Divider"/>
+                    <h2 class="title">Acceder a tu cuenta</h2>
+                    
+                    <div *ngIf="mensajeError" class="alert alert-danger text-center login-alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>{{ mensajeError }}
+                    </div>
+                    
+                    <form [formGroup]="form" (ngSubmit)="login()" method="post" class="login-form">
+                        <div class="form-group">
+                            <label for="usuario" class="form-label">
+                                <i class="fas fa-user me-2"></i>Usuario
+                            </label>
+                            <input 
+                                type="text" 
+                                id="usuario"
+                                class="form-control" 
+                                (focus)="limpiarMensajeError()" 
+                                formControlName="usuario"  
+                                placeholder="Ingresa tu nombre de usuario"
+                                [class.is-invalid]="form.get('usuario')?.invalid && form.get('usuario')?.touched"
+                                required>
+                            <div *ngIf="form.get('usuario')?.invalid && form.get('usuario')?.touched" class="invalid-feedback">
+                                El usuario es obligatorio
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password"
+                                formControlName="password" 
+                                (focus)="limpiarMensajeError()" 
+                                class="form-control" 
+                                placeholder="Ingresa tu contraseña"
+                                [class.is-invalid]="form.get('password')?.invalid && form.get('password')?.touched"
+                                required>
+                            <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="invalid-feedback">
+                                La contraseña es obligatoria
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-4">
+                            <div class="col-12">
+                                <button 
+                                    type="submit" 
+                                    class="btn btn-primary btn-login-primary"
+                                    [disabled]="form.invalid">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                                </button>
+                            </div>
+                            <div class="col-12" *ngIf="mostrarRegistro">
+                                <button 
+                                    type="button" 
+                                    (click)="registro()" 
+                                    class="btn btn-secondary btn-login-secondary">
+                                    <i class="fas fa-user-plus me-2"></i>Registro de Usuario
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <button 
+                                    type="button" 
+                                    (click)="recupero_cuenta()" 
+                                    class="btn btn-outline btn-recuperar">
+                                    <i class="fas fa-key me-2"></i>Recuperar Cuenta
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

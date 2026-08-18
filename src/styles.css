@@ -1,0 +1,498 @@
+/* You can add global styles to this file, and also import other style files */
+ @import 'maplibre-gl/dist/maplibre-gl.css';
+ @import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
+ @import '@watergis/maplibre-gl-legend/css/styles.css';
+ @import '@watergis/maplibre-gl-export/dist/maplibre-gl-export.css';
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+
+ /*@media screen and (min-width: 640px)*/
+ .maplibregl-ctrl-geocoder.maplibregl-ctrl-geocoder--collapsed {
+    width: 29px;
+    min-width: 29px;
+ }
+
+ .maplibregl-ctrl-geocoder--input {
+  height: 29px;
+  padding: 6px 35px;
+}
+.maplibregl-ctrl-geocoder--icon-search {
+  left: 4px;
+  width: 20px;
+  height: 20px;
+}
+/*@media screen and (min-width: 640px)*/
+.maplibregl-ctrl-geocoder--icon {
+  top: 5px;
+}
+
+.body {
+  width: 100vw;
+  height: 100vh;
+}
+
+.btn-group {
+  margin: 5px 0px 0px 5px;
+}
+
+.capas-item {
+  font: 14px Helvetica, sans-serif;
+  background-color: rgba(255, 255, 255, 0.7);
+  align-self: center;
+  padding: 5px 5px 5px 5px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  width: 95%;
+  display: none;
+}
+
+.capas-item label{
+  padding: 0px 15px 0px 15px;
+  width: 75%;
+}
+
+.capas-item button{
+  padding: 0px 5px 0px 5px;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.ctrl-layers-btn {
+  color: inherit !important; 
+}
+.ctrl-layers-btn i {
+  font-size: 18px;
+}
+.ctrl-layers-btn:hover {
+  color: inherit !important;
+}
+
+/* Estilos globales para iconos de controles personalizados (SVG inline) */
+:root { --ml-icon-color: #2F54EB; --ml-icon-hover: #1d39c4; --ml-filter-blue: invert(26%) sepia(83%) saturate(2061%) hue-rotate(221deg) brightness(91%) contrast(94%); }
+.ml-ctrl-btn svg { width:20px; height:20px; stroke: var(--ml-icon-color); }
+.mapboxgl-ctrl-group .ml-ctrl-btn { display:flex; align-items:center; justify-content:center; }
+.ml-ctrl-btn:hover svg { stroke: var(--ml-icon-hover); }
+.ml-ctrl-btn:focus-visible { outline: 2px solid var(--ml-icon-color); outline-offset: 2px; }
+
+/* Unificar color/estilo SOLO en nuestros botones y los que convertimos a SVG */
+.mapboxgl-ctrl-zoom-in svg,
+.mapboxgl-ctrl-zoom-out svg,
+.mapboxgl-ctrl-fullscreen svg,
+.ml-ctrl-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--ml-icon-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mapboxgl-ctrl-zoom-in:hover svg,
+.mapboxgl-ctrl-zoom-out:hover svg,
+.mapboxgl-ctrl-fullscreen:hover svg,
+.ml-ctrl-btn:hover svg {
+  stroke: var(--ml-icon-hover);
+}
+
+/* Colorear iconos basados en background-image (nativos y plugins) sin modificar su DOM */
+/* Brújula (respeta rotación) y geolocalización */
+.mapboxgl-ctrl-compass .mapboxgl-ctrl-icon {
+  filter: var(--ml-filter-blue);
+}
+.mapboxgl-ctrl-geolocate .mapboxgl-ctrl-icon {
+  filter: var(--ml-filter-blue);
+}
+/* Geocoder (icono de búsqueda) */
+.maplibregl-ctrl-geocoder .maplibregl-ctrl-geocoder--icon-search {
+  filter: var(--ml-filter-blue);
+}
+/* Plugin de medición */
+.maplibregl-measures-control button,
+.mapboxgl-ctrl.maplibregl-measures-control button,
+[class*="measur"] button,
+[class*="measure"] button,
+.mapboxgl-ctrl-group button[title*="Medir"],
+.mapboxgl-ctrl-group button[aria-label*="Medir"],
+.mapboxgl-ctrl-group button[title*="Borrar"],
+.mapboxgl-ctrl-group button[aria-label*="Borrar"] {
+  filter: var(--ml-filter-blue);
+}
+/* Plugin de exportación */
+.maplibregl-export-control button,
+.mapboxgl-ctrl.maplibregl-export-control button,
+.maplibregl-export-control .mapboxgl-ctrl-icon,
+.maplibregl-export-control .maplibregl-ctrl-icon,
+.mapboxgl-ctrl.maplibregl-export-control .mapboxgl-ctrl-icon,
+.mapboxgl-ctrl.maplibregl-export-control .maplibregl-ctrl-icon,
+.maplibregl-export-control *[role="button"],
+/* Posibles estructuras alternativas (img/svg dentro del control) */
+.maplibregl-export-control img,
+.maplibregl-export-control svg,
+/* Selección por nombre de clase/título para mayor cobertura */
+.mapboxgl-ctrl-group button[class*="export"],
+.mapboxgl-ctrl-group button[class*="print"],
+.mapboxgl-ctrl-group .mapboxgl-ctrl-icon[class*="export"],
+.mapboxgl-ctrl-group .mapboxgl-ctrl-icon[class*="print"],
+.mapboxgl-ctrl-group button[title*="Export"],
+.mapboxgl-ctrl-group button[aria-label*="Export"],
+.mapboxgl-ctrl-group button[title*="Imprimir"],
+.mapboxgl-ctrl-group button[aria-label*="Imprimir"],
+.mapboxgl-ctrl-group button[title*="Print"],
+.mapboxgl-ctrl-group button[aria-label*="Print"] {
+  filter: var(--ml-filter-blue);
+}
+/* Hover consistente para imágenes de fondo (ligero realce) */
+.mapboxgl-ctrl button:hover .mapboxgl-ctrl-icon,
+.maplibregl-ctrl button:hover .maplibregl-ctrl-geocoder--icon-search,
+.maplibregl-measures-control button:hover,
+.mapboxgl-ctrl-group button[title*="Medir"]:hover,
+.mapboxgl-ctrl-group button[aria-label*="Medir"]:hover,
+.mapboxgl-ctrl-group button[title*="Borrar"]:hover,
+.mapboxgl-ctrl-group button[aria-label*="Borrar"]:hover,
+.maplibregl-export-control button:hover,
+.maplibregl-export-control .mapboxgl-ctrl-icon:hover,
+.maplibregl-export-control .maplibregl-ctrl-icon:hover,
+.maplibregl-export-control img:hover,
+.maplibregl-export-control svg:hover,
+.mapboxgl-ctrl-group button[class*="export"]:hover,
+.mapboxgl-ctrl-group button[class*="print"]:hover,
+.mapboxgl-ctrl-group .mapboxgl-ctrl-icon[class*="export"]:hover,
+.mapboxgl-ctrl-group .mapboxgl-ctrl-icon[class*="print"]:hover,
+.mapboxgl-ctrl-group button[title*="Export"]:hover,
+.mapboxgl-ctrl-group button[aria-label*="Export"]:hover,
+.mapboxgl-ctrl-group button[title*="Imprimir"]:hover,
+.mapboxgl-ctrl-group button[aria-label*="Imprimir"]:hover,
+.mapboxgl-ctrl-group button[title*="Print"]:hover,
+.mapboxgl-ctrl-group button[aria-label*="Print"]:hover {
+  filter: var(--ml-filter-blue) brightness(1.05);
+}
+/* Estados disabled: sin filtro y con menor opacidad */
+.mapboxgl-ctrl button:disabled,
+.maplibregl-ctrl button:disabled {
+  filter: none !important;
+  opacity: .5;
+}
+
+/* Scale control: mantener formato pero con mejor contraste */
+.mapboxgl-ctrl-scale {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.25) !important;
+  color: #1f1f1f;
+  padding: 6px 10px;
+  border-radius: 6px;
+  line-height: 1;
+  font-weight: 500;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-scale {
+  margin: 0 8px 8px 8px;
+}
+
+/* ============================================
+   WATERMARK/BRANDING PARA SNAPSHOTS
+   ============================================ */
+
+.snapshot-branding {
+  background: rgba(255, 255, 255, 0.95) !important;
+  padding: 8px 16px !important;
+  border-radius: 4px 4px 0 0 !important;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1) !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  font-size: 13px !important;
+  color: #333 !important;
+  min-width: 500px !important;
+  max-width: calc(100vw - 24px) !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Asegurar que el branding esté pegado al borde inferior derecho */
+.mapboxgl-ctrl-bottom-right .snapshot-branding,
+.maplibregl-ctrl-bottom-right .snapshot-branding {
+  margin-bottom: 0 !important;
+  margin-right: 0 !important;
+}
+
+.snapshot-branding-left {
+  flex: 1 !important;
+  text-align: left !important;
+}
+
+.snapshot-branding-left strong {
+  font-weight: 600 !important;
+  color: #333 !important;
+}
+
+.snapshot-branding-left a {
+  color: #2F54EB !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  transition: color 0.2s ease !important;
+}
+
+.snapshot-branding-left a:hover {
+  color: #1d39c4 !important;
+  text-decoration: underline !important;
+}
+
+.snapshot-branding-right {
+  margin-left: 20px !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+  color: #666 !important;
+}
+
+.snapshot-branding-right b {
+  font-weight: 600 !important;
+  color: #333 !important;
+}
+
+/* Responsive: en pantallas pequeñas, apilar verticalmente */
+@media (max-width: 640px) {
+  .snapshot-branding {
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    min-width: auto !important;
+    padding: 10px 12px !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  .snapshot-branding-left {
+    text-align: right !important;
+  }
+
+  .snapshot-branding-right {
+    margin-left: 0 !important;
+    margin-top: 4px !important;
+    text-align: right !important;
+  }
+}
+
+/* ============================================
+   ESTILOS GLOBALES PARA PANEL DE SNAPSHOT
+   (Elementos creados dinámicamente fuera de Angular)
+   ============================================ */
+
+.snapshot-layers-panel {
+  position: absolute !important;
+  top: 46px !important;
+  right: 0 !important;
+  width: min(360px, calc(100vw - 24px)) !important;
+  max-height: min(60vh, 600px) !important;
+  overflow: hidden !important;
+  display: none !important;
+  flex-direction: column !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  z-index: 2 !important;
+  transform-origin: top right !important;
+}
+
+.snapshot-layers-panel.is-visible,
+.snapshot-layers-panel[style*="flex"] {
+  display: flex !important;
+  animation: snapshotPanelIn 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@keyframes snapshotPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.snapshot-layers-title {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.02em !important;
+  padding: 18px 20px !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  margin: 0 !important;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15) !important;
+}
+
+.snapshot-layers-title::before {
+  content: '' !important;
+  width: 24px !important;
+  height: 24px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 9 5-9 5-9-5 9-5z'/%3E%3Cpath d='m3 12 9 5 9-5'/%3E%3Cpath d='m3 17 9 5 9-5'/%3E%3C/svg%3E") !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  display: block !important;
+  filter: brightness(0) invert(1) !important;
+  opacity: 0.95 !important;
+}
+
+.snapshot-layers-title::after {
+  content: attr(data-count) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+  padding: 4px 10px !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  letter-spacing: 0.5px !important;
+}
+
+.snapshot-layers-list {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 12px !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+  background: #fafbfc !important;
+}
+
+.snapshot-layers-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 12px !important;
+  user-select: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  margin-bottom: 6px !important;
+  position: relative !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.snapshot-layers-row::before {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  height: 100% !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-radius: 12px 0 0 12px !important;
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.snapshot-layers-row:hover {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.06) 100%) !important;
+  transform: translateX(4px) translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15) !important;
+  border-color: rgba(102, 126, 234, 0.2) !important;
+}
+
+.snapshot-layers-row:hover::before {
+  opacity: 1 !important;
+}
+
+.snapshot-layers-row:active {
+  transform: translateX(2px) translateY(0) scale(0.98) !important;
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.1) !important;
+}
+
+.snapshot-layers-row input[type="checkbox"] {
+  margin: 0 !important;
+  width: 20px !important;
+  height: 20px !important;
+  cursor: pointer !important;
+  accent-color: #667eea !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  border: 2px solid #cbd5e0 !important;
+  border-radius: 6px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background: #ffffff !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.snapshot-layers-row input[type="checkbox"]:hover {
+  border-color: #667eea !important;
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2) !important;
+  transform: scale(1.05) !important;
+}
+
+.snapshot-layers-row input[type="checkbox"]:checked {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-color: #667eea !important;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+}
+
+.snapshot-layers-row input[type="checkbox"]:checked::after {
+  content: '✓' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+}
+
+.snapshot-layers-name {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #2d3748 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  flex: 1 !important;
+  letter-spacing: -0.01em !important;
+  transition: all 0.2s ease !important;
+  margin: 0 !important;
+  line-height: 1.5 !important;
+}
+
+.snapshot-layers-row:hover .snapshot-layers-name {
+  color: #667eea !important;
+}
+
+.snapshot-layers-row input[type="checkbox"]:checked + .snapshot-layers-name {
+  color: #1a1f36 !important;
+  font-weight: 600 !important;
+}
+
+/* Scrollbar mejorado */
+.snapshot-layers-list::-webkit-scrollbar {
+  width: 10px !important;
+}
+
+.snapshot-layers-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.02) !important;
+  border-radius: 10px !important;
+  margin: 8px 0 !important;
+}
+
+.snapshot-layers-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%) !important;
+  border-radius: 10px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background 0.2s ease !important;
+}
+
+.snapshot-layers-list::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(118, 75, 162, 0.5) 100%) !important;
+  background-clip: padding-box !important;
+}

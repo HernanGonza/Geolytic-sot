@@ -1,0 +1,45 @@
+<div class="capas-item">
+  <button class="capas-item-close-button" type="button" aria-label="Close capas" id="ListaCapas">×</button>
+
+  <div class="capas-panel">
+    <div class="capas-header">
+      <div class="capas-title">
+        <h6 class="mb-0">Ver Capas</h6>
+        <span class="badge bg-secondary capas-counter">{{ (filteredCapas.length || 0) }}/{{ listacapas.length }}</span>
+      </div>
+      <div class="capas-actions">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="fas fa-search"></i></span>
+          <input type="text" class="form-control" placeholder="Buscar capa" [(ngModel)]="searchTerm">
+        </div>
+        <button (click)="agregaCapa()" [disabled]="isdisabled" type="button" class="btn btn-sm btn-primary">
+          Ver capas <i class="fas fa-layer-group"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="capas-list">
+      <ng-container *ngIf="(filteredCapas.length || 0) > 0; else emptyState">
+        <app-capas (atributosCapaSeleccionada)="recibirAtributos($event)" (capaRemovida)="quitarCapa2($event)" *ngFor="let cadacapa of filteredCapas" [capa]="cadacapa"></app-capas>
+      </ng-container>
+      <ng-template #emptyState>
+        <div class="text-muted small py-2">No hay capas. Usa "Ver capas".</div>
+        <button (click)="agregaCapa()" [disabled]="isdisabled" type="button" class="btn btn-sm btn-outline-primary">
+          Ver capas
+        </button>
+      </ng-template>
+    </div>
+
+    <div class="capas-footer">
+      <button 
+        type="button" 
+        class="btn btn-primary btn-sm w-100" 
+        [disabled]="!hasCapasCargadas"
+        (click)="onGenerateSnapshot()"
+        [title]="hasCapasCargadas ? 'Generar link snapshot' : 'Debe haber al menos una capa cargada para generar el snapshot'">
+        <i class="fas fa-link me-2"></i>Generar link snapshot
+      </button>
+    </div>
+  </div>
+</div>
+  

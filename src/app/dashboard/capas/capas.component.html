@@ -1,0 +1,543 @@
+<div class="capa-item">
+  <div class="capa-main">
+    <span class="capa-icon" [ngClass]="{ 'is-point': capa.tipo==='circle', 'is-line': capa.tipo==='line', 'is-fill': capa.tipo==='fill', 'is-raster': capa.tipo==='raster' }" aria-hidden="true"></span>
+    <span class="capa-name" [title]="capa.nombre">{{ capa.nombre }}</span>
+    <div class="capa-visibility">
+      <input (change)="alternarCapa(chek, capa.nombre, $event)" class="form-check-input" type="checkbox" [checked]="capa.visible" id="alternarCapa_{{capa.nombre}}" #chek>
+    </div>
+  </div>
+  <div class="capa-actions">
+    <button title="Color" (click)="toggleColorPanel($event)" *ngIf="capa.tipo != 'raster'" type="button" class="btn btn-default btn-sm"><i class="fas fa-palette"></i></button>
+
+    <button title="Configuración" (click)="abrirConfiguracionAvanzada(); stopPropagation($event)" *ngIf="capa.tipo != 'raster'" type="button" class="btn btn-default btn-sm" aria-label="Configuración avanzada"><i class="fas fa-cog"></i></button>
+
+    <button *ngIf="capa.tipo != 'raster' && !capa.isFiltered" title="Filtros" (click)="filtroEnCapa(capa.nombre)" type="button" class="btn btn-default btn-sm position-relative" [class.btn-filter-active]="filtrosActivosCount > 0">
+      <i class="fas fa-filter"></i>
+      <span *ngIf="filtrosActivosCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger filter-badge">
+        {{ filtrosActivosCount }}
+        <span class="visually-hidden">filtros activos</span>
+      </span>
+    </button>
+
+    <button title="Quitar" (click)="quitarCapa(capa.nombre, $event)" type="button" class="btn btn-default btn-sm" aria-label="Quitar capa" id="quitarCapa_{{capa.nombre}}">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <div *ngIf="showColorPanel" class="capa-color-panel">
+    <div class="row g-2 align-items-center">
+      <div class="col-auto d-flex align-items-center gap-2">
+        <label class="capa-color-label">Color</label>
+        <input type="color" class="form-control form-control-color capa-color-input" [value]="color" (input)="cambiarColor(obtenerValorInput($event))">
+      </div>
+      <div class="col-12 col-md d-flex align-items-center gap-2">
+        <label class="capa-transp-label">Transparencia</label>
+        <input #rangeT type="range" min="0" max="1" step="0.05" [id]="capa.nombre" [value]="capa.transparencia" class="form-range capa-range" (input)="transparencia($event)">
+        <span class="badge bg-secondary">{{ (rangeT.valueAsNumber * 100) | number:'1.0-0' }}%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Estilos Avanzados -->
+<div class="modal fade" [id]="modalId" tabindex="-1" [attr.aria-labelledby]="modalId + 'Label'" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" [id]="modalId + 'Label'">Configuración de Estilos - {{capa.nombre}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs" [id]="modalId + '_tabs'" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" [id]="modalId + '_plantillas_tab'" data-bs-toggle="tab" [attr.data-bs-target]="'#' + modalId + '_plantillas'" type="button" role="tab">
+              <i class="fas fa-th-large"></i> Plantillas
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [id]="modalId + '_personalizado_tab'" data-bs-toggle="tab" [attr.data-bs-target]="'#' + modalId + '_personalizado'" type="button" role="tab">
+              <i class="fas fa-sliders-h"></i> Personalizado
+            </button>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content mt-3" [id]="modalId + '_tabContent'">
+          <!-- Pestaña de Plantillas -->
+          <div class="tab-pane fade show active" [id]="modalId + '_plantillas'" role="tabpanel">
+            <!-- Plantillas Predefinidas -->
+            <h5 class="mb-4 fw-bold">
+              <i class="fas fa-th-large me-2"></i> Plantillas Predefinidas
+            </h5>
+            <div class="row g-4 mb-5">
+              <div class="col-md-6 col-lg-4 col-xl-3" *ngFor="let plantilla of plantillas">
+                <div class="card text-center h-100 plantilla-card" 
+                     [class.border-primary]="capa.plantillaEstilo === plantilla.name" 
+                     [class.border-success]="capa.plantillaEstilo === plantilla.name"
+                     [class.selected]="capa.plantillaEstilo === plantilla.name"
+                     style="cursor: pointer;" 
+                     (click)="aplicarPlantilla(plantilla.name)">
+                  <div class="card-body p-4 plantilla-card-body">
+                    <div class="plantilla-header">
+                      <h5 class="card-title mb-2 fw-bold plantilla-title">{{plantilla.displayName || plantilla.name}}</h5>
+                      <p class="plantilla-description mb-0" *ngIf="plantilla.description">
+                        {{capitalizeFirst(plantilla.description)}}
+                      </p>
+                    </div>
+                    <div class="plantilla-preview-container">
+                      <div class="plantilla-preview d-flex align-items-center justify-content-center">
+                        <!-- Preview visual de la plantilla -->
+                        <div *ngIf="capa.tipo === 'line'" class="line-preview" 
+                             [style.background-color]="colorCapa"
+                             [style.height.px]="plantilla.lineWidth || 5"
+                             [style.opacity]="plantilla.lineOpacity !== undefined ? plantilla.lineOpacity : 1"
+                             [style.border-top-style]="plantilla.lineStyle === 'dashed' ? 'dashed' : plantilla.lineStyle === 'dotted' ? 'dotted' : 'solid'"
+                             [style.border-top-width.px]="plantilla.lineWidth || 5">
+                        </div>
+                        <div *ngIf="capa.tipo === 'fill'" class="fill-preview"
+                             [style.background-color]="capa.color || '#007bff'"
+                             [style.opacity]="plantilla.fillOpacity || 0.6"
+                             [style.border-width.px]="plantilla.borderWidth || 1"
+                             [style.border-color]="plantilla.borderColor || '#000000'"
+                             [style.border-style]="plantilla.borderWidth === 0 ? 'none' : 'solid'">
+                        </div>
+                        <div *ngIf="capa.tipo === 'circle'" class="circle-preview"
+                             [style.background-color]="colorCapa"
+                             [style.width.px]="(plantilla.circleRadius || 5) * 2" 
+                             [style.height.px]="(plantilla.circleRadius || 5) * 2"
+                             [style.opacity]="plantilla.circleOpacity !== undefined ? plantilla.circleOpacity : 1"
+                             [style.border-width.px]="plantilla.circleStrokeWidth || 0"
+                             [style.border-color]="plantilla.circleStroke || '#000000'"
+                             [style.border-style]="(plantilla.circleStrokeWidth || 0) > 0 ? 'solid' : 'none'">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="plantilla-props" *ngIf="capa.tipo === 'fill'">
+                      <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span class="badge bg-light text-dark px-3 py-2">
+                          <i class="fas fa-eye me-1"></i>
+                          Opacidad: <strong>{{(plantilla.fillOpacity || 0.6) * 100 | number:'1.0-0'}}%</strong>
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2">
+                          <i class="fas fa-border-style me-1"></i>
+                          Borde: <strong>{{plantilla.borderWidth || 1}}px</strong>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="plantilla-props" *ngIf="capa.tipo === 'line'">
+                      <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span class="badge bg-light text-dark px-3 py-2">
+                          <i class="fas fa-ruler-horizontal me-1"></i>
+                          Grosor: <strong>{{plantilla.lineWidth || 5}}px</strong>
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2">
+                          <i class="fas fa-grip-lines me-1"></i>
+                          Estilo: <strong>{{plantilla.lineStyle === 'dashed' ? 'Discontinua' : plantilla.lineStyle === 'dotted' ? 'Punteada' : 'Sólida'}}</strong>
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2" *ngIf="plantilla.lineOpacity !== undefined && plantilla.lineOpacity < 1">
+                          <i class="fas fa-eye me-1"></i>
+                          Opacidad: <strong>{{(plantilla.lineOpacity || 1) * 100 | number:'1.0-0'}}%</strong>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="plantilla-props" *ngIf="capa.tipo === 'circle'">
+                      <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span class="badge bg-light text-dark px-3 py-2">
+                          <i class="fas fa-circle me-1"></i>
+                          Radio: <strong>{{plantilla.circleRadius || 5}}px</strong>
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2" *ngIf="(plantilla.circleStrokeWidth || 0) > 0">
+                          <i class="fas fa-border-style me-1"></i>
+                          Borde: <strong>{{plantilla.circleStrokeWidth || 0}}px</strong>
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2" *ngIf="plantilla.circleOpacity !== undefined && plantilla.circleOpacity < 1">
+                          <i class="fas fa-eye me-1"></i>
+                          Opacidad: <strong>{{(plantilla.circleOpacity || 1) * 100 | number:'1.0-0'}}%</strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plantillas Personalizadas -->
+            <div *ngIf="plantillasPersonalizadas.length > 0" class="mt-5">
+              <h5 class="mb-4 fw-bold">
+                <i class="fas fa-user-cog me-2"></i> Plantillas Personalizadas
+              </h5>
+              <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-4 col-xl-3" *ngFor="let plantilla of plantillasPersonalizadas">
+                  <div class="card text-center h-100 plantilla-card" 
+                       [class.border-primary]="capa.plantillaEstilo === plantilla.name" 
+                       [class.border-success]="capa.plantillaEstilo === plantilla.name"
+                       [class.selected]="capa.plantillaEstilo === plantilla.name">
+                    <div class="card-body p-4 plantilla-card-body">
+                      <div class="plantilla-header">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                          <h5 class="card-title mb-0 fw-bold plantilla-title">{{plantilla.displayName || plantilla.name}}</h5>
+                          <button type="button" 
+                                  class="btn btn-sm btn-link text-danger p-1"
+                                  (click)="eliminarPlantillaPersonalizada(plantilla.name, $event)"
+                                  title="Eliminar plantilla">
+                            <i class="fas fa-trash-alt"></i>
+                          </button>
+                        </div>
+                        <p class="plantilla-description mb-0" *ngIf="plantilla.description">
+                          {{capitalizeFirst(plantilla.description)}}
+                        </p>
+                      </div>
+                      <div class="plantilla-preview-container">
+                        <div class="plantilla-preview d-flex align-items-center justify-content-center">
+                          <div *ngIf="capa.tipo === 'line'" class="line-preview" 
+                               [style.background-color]="colorCapa"
+                               [style.height.px]="plantilla.lineWidth || 5"
+                               [style.opacity]="plantilla.lineOpacity !== undefined ? plantilla.lineOpacity : 1"
+                               [style.border-top-style]="plantilla.lineStyle === 'dashed' ? 'dashed' : plantilla.lineStyle === 'dotted' ? 'dotted' : 'solid'"
+                               [style.border-top-width.px]="plantilla.lineWidth || 5">
+                          </div>
+                          <div *ngIf="capa.tipo === 'fill'" class="fill-preview"
+                               [style.background-color]="colorCapa"
+                               [style.opacity]="plantilla.fillOpacity || 0.6"
+                               [style.border-width.px]="plantilla.borderWidth || 1"
+                               [style.border-color]="plantilla.borderColor || '#000000'"
+                               [style.border-style]="plantilla.borderWidth === 0 ? 'none' : 'solid'">
+                          </div>
+                          <div *ngIf="capa.tipo === 'circle'" class="circle-preview"
+                               [style.background-color]="colorCapa"
+                               [style.width.px]="(plantilla.circleRadius || 5) * 2" 
+                               [style.height.px]="(plantilla.circleRadius || 5) * 2"
+                               [style.opacity]="plantilla.circleOpacity !== undefined ? plantilla.circleOpacity : 1"
+                               [style.border-width.px]="plantilla.circleStrokeWidth || 0"
+                               [style.border-color]="plantilla.circleStroke || '#000000'"
+                               [style.border-style]="(plantilla.circleStrokeWidth || 0) > 0 ? 'solid' : 'none'">
+                          </div>
+                        </div>
+                      </div>
+                      <div class="plantilla-props mb-3" *ngIf="capa.tipo === 'line'">
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                          <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-ruler-horizontal me-1"></i>
+                            Grosor: <strong>{{plantilla.lineWidth || 5}}px</strong>
+                          </span>
+                          <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-grip-lines me-1"></i>
+                            Estilo: <strong>{{plantilla.lineStyle === 'dashed' ? 'Discontinua' : plantilla.lineStyle === 'dotted' ? 'Punteada' : 'Sólida'}}</strong>
+                          </span>
+                          <span class="badge bg-light text-dark px-3 py-2" *ngIf="plantilla.lineOpacity !== undefined && plantilla.lineOpacity < 1">
+                            <i class="fas fa-eye me-1"></i>
+                            Opacidad: <strong>{{(plantilla.lineOpacity || 1) * 100 | number:'1.0-0'}}%</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="plantilla-props mb-3" *ngIf="capa.tipo === 'fill'">
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                          <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-eye me-1"></i>
+                            Opacidad: <strong>{{(plantilla.fillOpacity || 0.6) * 100 | number:'1.0-0'}}%</strong>
+                          </span>
+                          <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-border-style me-1"></i>
+                            Borde: <strong>{{plantilla.borderWidth || 1}}px</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="plantilla-props mb-3" *ngIf="capa.tipo === 'circle'">
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                          <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-circle me-1"></i>
+                            Radio: <strong>{{plantilla.circleRadius || 5}}px</strong>
+                          </span>
+                          <span class="badge bg-light text-dark px-3 py-2" *ngIf="(plantilla.circleStrokeWidth || 0) > 0">
+                            <i class="fas fa-border-style me-1"></i>
+                            Borde: <strong>{{plantilla.circleStrokeWidth || 0}}px</strong>
+                          </span>
+                          <span class="badge bg-light text-dark px-3 py-2" *ngIf="plantilla.circleOpacity !== undefined && plantilla.circleOpacity < 1">
+                            <i class="fas fa-eye me-1"></i>
+                            Opacidad: <strong>{{(plantilla.circleOpacity || 1) * 100 | number:'1.0-0'}}%</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <button type="button" 
+                              class="btn btn-primary w-100"
+                              (click)="aplicarPlantilla(plantilla.name)">
+                        <i class="fas fa-check me-2"></i>Aplicar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botón para crear nueva plantilla -->
+            <div class="text-center mt-4 mb-4">
+              <button type="button" 
+                      class="btn btn-success btn-lg px-4 py-2"
+                      (click)="abrirCrearPlantilla()">
+                <i class="fas fa-plus me-2"></i> Crear Plantilla Personalizada
+              </button>
+            </div>
+
+            <!-- Formulario para crear plantilla personalizada -->
+            <div *ngIf="mostrarCrearPlantilla" class="mt-4 p-4 border rounded bg-light shadow-sm">
+              <h5 class="mb-4 fw-bold">
+                <i class="fas fa-plus-circle me-2"></i> Nueva Plantilla Personalizada
+              </h5>
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold mb-2">Nombre único (sin espacios):</label>
+                  <input type="text" 
+                         class="form-control form-control-lg" 
+                         [(ngModel)]="nuevaPlantilla.nombre"
+                         placeholder="ej: mi_plantilla">
+                  <small class="form-text text-muted">Este nombre se usa internamente</small>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold mb-2">Nombre de visualización:</label>
+                  <input type="text" 
+                         class="form-control form-control-lg" 
+                         [(ngModel)]="nuevaPlantilla.displayName"
+                         placeholder="ej: Mi Plantilla Especial">
+                  <small class="form-text text-muted">Este nombre se muestra en la lista</small>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold mb-2">Descripción:</label>
+                  <input type="text" 
+                         class="form-control form-control-lg" 
+                         [(ngModel)]="nuevaPlantilla.descripcion"
+                         placeholder="Descripción breve de la plantilla">
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'fill'">
+                  <label class="form-label fw-semibold mb-2">
+                    Opacidad del relleno: 
+                    <span class="badge bg-primary ms-2">{{(nuevaPlantilla.fillOpacity * 100) | number:'1.0-0'}}%</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="0" 
+                           max="1" 
+                           step="0.05"
+                           [(ngModel)]="nuevaPlantilla.fillOpacity">
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'fill'">
+                  <label class="form-label fw-semibold mb-2">
+                    Grosor del borde: 
+                    <span class="badge bg-primary ms-2">{{nuevaPlantilla.borderWidth}}px</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="0" 
+                           max="10" 
+                           step="0.5"
+                           [(ngModel)]="nuevaPlantilla.borderWidth">
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'fill'">
+                  <label class="form-label fw-semibold mb-2">Color del borde:</label>
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="color" 
+                           class="form-control form-control-color form-control-color-lg" 
+                           [(ngModel)]="nuevaPlantilla.borderColor"
+                           style="width: 80px; height: 50px;">
+                    <span class="badge bg-light text-dark px-3 py-2">{{nuevaPlantilla.borderColor}}</span>
+                  </div>
+                </div>
+                <!-- Campos específicos para círculos -->
+                <div class="col-md-4" *ngIf="capa.tipo === 'circle'">
+                  <label class="form-label fw-semibold mb-2">
+                    Radio del círculo: 
+                    <span class="badge bg-primary ms-2">{{nuevaPlantilla.circleRadius}}px</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="2" 
+                           max="20" 
+                           step="0.5"
+                           [(ngModel)]="nuevaPlantilla.circleRadius">
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'circle'">
+                  <label class="form-label fw-semibold mb-2">
+                    Grosor del borde: 
+                    <span class="badge bg-primary ms-2">{{nuevaPlantilla.circleStrokeWidth}}px</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="0" 
+                           max="5" 
+                           step="0.5"
+                           [(ngModel)]="nuevaPlantilla.circleStrokeWidth">
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'circle'">
+                  <label class="form-label fw-semibold mb-2">Color del borde:</label>
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="color" 
+                           class="form-control form-control-color form-control-color-lg" 
+                           [(ngModel)]="nuevaPlantilla.circleStroke"
+                           style="width: 80px; height: 50px;">
+                    <span class="badge bg-light text-dark px-3 py-2">{{nuevaPlantilla.circleStroke}}</span>
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'circle'">
+                  <label class="form-label fw-semibold mb-2">
+                    Opacidad: 
+                    <span class="badge bg-primary ms-2">{{(nuevaPlantilla.circleOpacity * 100) | number:'1.0-0'}}%</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="0" 
+                           max="1" 
+                           step="0.05"
+                           [(ngModel)]="nuevaPlantilla.circleOpacity">
+                  </div>
+                </div>
+                <!-- Campos específicos para líneas -->
+                <div class="col-md-4" *ngIf="capa.tipo === 'line'">
+                  <label class="form-label fw-semibold mb-2">
+                    Grosor de línea: 
+                    <span class="badge bg-primary ms-2">{{nuevaPlantilla.lineWidth}}px</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="1" 
+                           max="15" 
+                           step="0.5"
+                           [(ngModel)]="nuevaPlantilla.lineWidth">
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'line'">
+                  <label class="form-label fw-semibold mb-2">Tipo de línea:</label>
+                  <select class="form-select form-select-lg" [(ngModel)]="nuevaPlantilla.lineStyle">
+                    <option value="solid">Sólida</option>
+                    <option value="dashed">Discontinua</option>
+                    <option value="dotted">Punteada</option>
+                  </select>
+                </div>
+                <div class="col-md-4" *ngIf="capa.tipo === 'line'">
+                  <label class="form-label fw-semibold mb-2">
+                    Opacidad: 
+                    <span class="badge bg-primary ms-2">{{(nuevaPlantilla.lineOpacity * 100) | number:'1.0-0'}}%</span>
+                  </label>
+                  <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           min="0" 
+                           max="1" 
+                           step="0.05"
+                           [(ngModel)]="nuevaPlantilla.lineOpacity">
+                  </div>
+                </div>
+                <div class="col-12 mt-3">
+                  <div class="d-flex gap-3 justify-content-end">
+                    <button type="button" 
+                            class="btn btn-secondary btn-lg px-4"
+                            (click)="cancelarCrearPlantilla()">
+                      <i class="fas fa-times me-3"></i>Cancelar
+                    </button>
+                    <button type="button" 
+                            class="btn btn-success btn-lg px-4"
+                            (click)="guardarPlantillaPersonalizada()">
+                      <i class="fas fa-save me-2"></i> Guardar Plantilla
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña Personalizado -->
+          <div class="tab-pane fade" [id]="modalId + '_personalizado'" role="tabpanel">
+            <!-- Para Líneas -->
+            <div *ngIf="capa.tipo === 'line'">
+              <div class="mb-3">
+                <label class="form-label">Grosor de línea: <span class="badge bg-secondary">{{estiloActual.lineWidth || 5}}</span></label>
+                <div class="range-group">
+                  <input type="range" class="form-range" min="1" max="15" step="0.5" 
+                         [value]="estiloActual.lineWidth || 5" (input)="cambiarGrosor($event)">
+                  <div class="range-preview-line" [style.height.px]="estiloActual.lineWidth || 5"></div>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Tipo de línea:</label>
+                <div class="btn-group w-100" role="group">
+                  <button *ngFor="let tipo of tiposLinea" type="button" 
+                          class="btn" 
+                          [class.btn-primary]="estiloActual.lineStyle === tipo.value"
+                          [class.btn-outline-secondary]="estiloActual.lineStyle !== tipo.value"
+                          (click)="cambiarTipoLinea(tipo.value)">
+                    <span style="font-size: 1.2em;">{{tipo.icon}}</span><br>
+                    <small>{{tipo.label}}</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Para Polígonos -->
+            <div *ngIf="capa.tipo === 'fill'">
+              <div class="mb-3">
+                <label class="form-label">Color de borde:</label>
+                <input type="color" class="form-control form-control-color" 
+                       [value]="estiloActual.borderColor || '#000000'" 
+                       (change)="cambiarColorBorde(obtenerValorInput($event))">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Grosor de borde: <span class="badge bg-secondary">{{estiloActual.borderWidth || 1}}</span></label>
+                <div class="range-group">
+                  <input type="range" class="form-range" min="0" max="10" step="0.5" 
+                         [value]="estiloActual.borderWidth || 1" (input)="cambiarGrosorBorde($event)">
+                  <div class="range-preview-rect" 
+                       [style.border-width.px]="estiloActual.borderWidth || 1" 
+                       [style.border-color]="estiloActual.borderColor || '#000000'"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Para Puntos -->
+            <div *ngIf="capa.tipo === 'circle'">
+              <div class="mb-3">
+                <label class="form-label">Radio del círculo: <span class="badge bg-secondary">{{estiloActual.circleRadius || 5}}</span></label>
+                <div class="range-group">
+                  <input type="range" class="form-range" min="2" max="20" step="0.5" 
+                         [value]="estiloActual.circleRadius || 5" (input)="cambiarGrosor($event)">
+                  <div class="range-preview-circle" 
+                       [style.width.px]="(estiloActual.circleRadius || 5) * 2" 
+                       [style.height.px]="(estiloActual.circleRadius || 5) * 2"></div>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Color de borde:</label>
+                <input type="color" class="form-control form-control-color" 
+                       [value]="estiloActual.circleStroke || '#000000'" 
+                       (change)="cambiarColorBorde(obtenerValorInput($event))">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Grosor de borde: <span class="badge bg-secondary">{{estiloActual.circleStrokeWidth || 0}}</span></label>
+                <div class="range-group">
+                  <input type="range" class="form-range" min="0" max="5" step="0.5" 
+                         [value]="estiloActual.circleStrokeWidth || 0" (input)="cambiarGrosorBorde($event)">
+                  <div class="range-preview-circle" 
+                       [style.border-width.px]="estiloActual.circleStrokeWidth || 0"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

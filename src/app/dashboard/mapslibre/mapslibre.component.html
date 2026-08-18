@@ -1,0 +1,176 @@
+
+
+<app-navbar></app-navbar>
+<app-sidebar></app-sidebar>
+<div class="content-wrapper">
+  <div>
+      <div class="card-header">
+          <div class="row">
+            <h3 class="card-title">Filtos de Busqueda</h3>
+          </div>
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#WMSModal">
+            <i class="fas fa-plus-circle me-2"></i>Agregar WMS
+          </button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+              <span class="caret"><i class="fa fa-list-ul"></i>  Capas Base</span>
+            </button>
+            <ul class="dropdown-menu" role="menu">
+              <!-- <li><button (click)="changeStyle('streets')" type="button" name="" id="" class="btn btn-primary btn-block">Simple</button></li> -->
+              <li><a (click)="changeStyle('OSM')">OpenStreetMap</a></li>
+              <li><a (click)="changeStyle('argenmap')">ArgenMap</a></li>
+              <li><a (click)="changeStyle('argenmapgris')">ArgenMap gris</a></li>
+              <li><a (click)="changeStyle('argenmaposcuro')">ArgenMap oscuro</a></li>
+              <li><a (click)="changeStyle('argenmaptopo')">ArgenMap Topo</a></li>
+              <li><a (click)="changeStyle('watermark')">Acuarela</a></li>
+              <li><a (click)="changeStyle('arcgis')">ESRI Satelite</a></li>
+              <li><a (click)="changeStyle('GSatelite')">Google Satelite</a></li>
+              <li><a (click)="changeStyle('streets')">Simple</a></li>
+            </ul>
+          </div>
+          <!-- <div class="row">
+            <h3 class="card-title">Capas</h3>
+            <button (click)="agregaCapa()" type="button" class="btn btn-default">
+              Agrega capa <span class="caret"></span>
+            </button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-default dropdown-toggle"
+                    data-toggle="dropdown">
+              Capa Base <span class="caret"></span>
+            </button>
+
+            <ul class="dropdown-menu" role="menu">
+              <li><button (click)="changeStyle('streets')" type="button" name="" id="" class="btn btn-primary btn-block">Simple</button></li>
+              <li><a (click)="changeStyle('OSM')">OpenStreetMap</a></li>
+              <li><a (click)="changeStyle('argenmap')">ArgenMap</a></li>
+              <li><a (click)="changeStyle('argenmapgris')">ArgenMap gris</a></li>
+              <li><a (click)="changeStyle('argenmaposcuro')">ArgenMap oscuro</a></li>
+              <li><a (click)="changeStyle('argenmaptopo')">ArgenMap Topo</a></li>
+              <li><a (click)="changeStyle('watermark')">Acuarela</a></li>
+              <li><a (click)="changeStyle('arcgis')">ESRI Satelite</a></li>
+              <li><a (click)="changeStyle('GSatelite')">Google Satelite</a></li>
+              <li><a (click)="changeStyle('streets')">Simple</a></li>
+            </ul>
+          </div> -->
+      </div>
+  </div>
+  <div id="div-map" class="map-container">
+  </div>
+  <app-capass></app-capass>
+</div>
+
+<!-- Modal WMS Modernizado -->
+<div class="modal fade" id="WMSModal" tabindex="-1" aria-labelledby="wmsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modern-modal">
+      <div class="modal-header modern-header">
+        <div class="header-content">
+          <h5 class="modal-title" id="wmsModalLabel">
+            <i class="fas fa-layer-group me-2"></i>Agregar Capa WMS Externa
+          </h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body modern-body">
+        <form [formGroup]="form_WMS" (ngSubmit)="pasaCapaWMS()">
+          <!-- Nombre de la capa -->
+          <div class="mb-4">
+            <label for="nombreWMS" class="form-label fw-semibold">
+              <i class="fas fa-tag me-2 text-primary"></i>Nombre para la capa
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-font"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                id="nombreWMS"
+                formControlName="nombreWMS"
+                placeholder="Ej: Capa Satelital"
+                [class.is-invalid]="form_WMS.get('nombreWMS')?.invalid && form_WMS.get('nombreWMS')?.touched"
+                [class.is-valid]="form_WMS.get('nombreWMS')?.valid && form_WMS.get('nombreWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('nombreWMS')?.invalid && form_WMS.get('nombreWMS')?.touched">
+              El nombre de la capa es requerido
+            </div>
+          </div>
+
+          <!-- URL del servicio -->
+          <div class="mb-4">
+            <label for="URLWMS" class="form-label fw-semibold">
+              <i class="fas fa-link me-2 text-primary"></i>URL del servicio
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-globe"></i>
+              </span>
+              <input
+                type="url"
+                class="form-control"
+                id="URLWMS"
+                formControlName="URLWMS"
+                placeholder="https://ejemplo.com/geoserver/wms"
+                [class.is-invalid]="form_WMS.get('URLWMS')?.invalid && form_WMS.get('URLWMS')?.touched"
+                [class.is-valid]="form_WMS.get('URLWMS')?.valid && form_WMS.get('URLWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('URLWMS')?.hasError('required') && form_WMS.get('URLWMS')?.touched">
+              La URL del servicio es requerida
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('URLWMS')?.hasError('pattern') && form_WMS.get('URLWMS')?.touched">
+              La URL debe comenzar con http:// o https://
+            </div>
+            <small class="form-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>Ingrese la URL completa del servicio WMS
+            </small>
+          </div>
+
+          <!-- Recurso (Capa) -->
+          <div class="mb-3">
+            <label for="capaWMS" class="form-label fw-semibold">
+              <i class="fas fa-map me-2 text-primary"></i>Recurso (Capa)
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-layer-group"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                id="capaWMS"
+                formControlName="capaWMS"
+                placeholder="Ej: nombre_capa_wms"
+                [class.is-invalid]="form_WMS.get('capaWMS')?.invalid && form_WMS.get('capaWMS')?.touched"
+                [class.is-valid]="form_WMS.get('capaWMS')?.valid && form_WMS.get('capaWMS')?.touched"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="form_WMS.get('capaWMS')?.invalid && form_WMS.get('capaWMS')?.touched">
+              El nombre del recurso es requerido
+            </div>
+            <small class="form-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>Nombre de la capa en el servidor WMS
+            </small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer modern-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="pasaCapaWMS()"
+          [disabled]="form_WMS.invalid"
+        >
+          <i class="fas fa-plus-circle me-2"></i>Agregar Capa
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

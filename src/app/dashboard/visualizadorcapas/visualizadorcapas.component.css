@@ -1,0 +1,208 @@
+.capas-item {
+    width: 320px;
+    height: 520px; /* panel más grande */
+    overflow: hidden; /* cambiar a hidden para que el footer sea visible */
+    border: 1px solid #ccc; /* Opcional: añadir un borde */
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    background: #fff;
+    font-size: 0.92rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  
+  .capas-item .btn-default {
+    width: 95%;
+    font-size: 14px;
+  }
+  
+  #ListaCapas {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 100;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #666;
+    padding: 4px 8px;
+  }
+  
+  #ListaCapas:hover {
+    color: #000;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+  }
+  ::ng-deep .negro {
+    background: black;
+   color: white;
+   border-radius: 50px;
+   border: 1px solid #FFB717;
+   width: 100%;
+}
+
+/* Panel moderno */
+.capas-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+}
+
+.capas-header {
+  display: flex;
+  align-items: flex-start; /* alinear parte superior: título con búsqueda */
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 1;
+  padding-bottom: 6px;
+  padding-top: 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #eee;
+  flex-shrink: 0;
+}
+
+/* Título ajustado y centrado con los controles */
+.capas-header h6 {
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+}
+
+/* Contenedor del título y contador apilados */
+.capas-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.capas-counter {
+  align-self: flex-start;
+}
+
+/* Asegurar que el color picker flote encima del panel y mapa */
+::ng-deep .cp-color-picker {
+  z-index: 3000 !important;
+}
+
+.capas-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap; /* asegura que el botón no quede oculto en panel estrecho */
+}
+
+/* Controles más compactos */
+.capas-actions .btn,
+.capas-actions .form-control {
+  font-size: 0.9rem;
+}
+
+/* El buscador se adapta al ancho disponible */
+.capas-actions .input-group {
+  flex: 1 1 120px;
+  min-width: 120px;
+}
+
+/* Icono de búsqueda más pequeño */
+.capas-actions .input-group-text i {
+  font-size: 0.8rem;
+}
+
+.capas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  padding-right: 22px; /* reservar espacio para el scrollbar y no tapar contenido */
+  scrollbar-gutter: stable both-edges; /* espacio estable para el scroll */
+  margin-bottom: 8px;
+}
+
+.capas-footer {
+  flex-shrink: 0 !important;
+  padding: 12px 0 0 0 !important;
+  margin-top: auto !important;
+  border-top: 1px solid #eee !important;
+  background: #fff !important;
+  position: relative !important;
+  z-index: 10 !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  order: 999 !important;
+}
+
+.capas-footer .btn {
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  color: #ffffff !important;
+  padding: 10px 16px !important;
+  font-size: 14px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.2s ease !important;
+}
+
+.capas-footer .btn:hover {
+  background-color: #0b5ed7 !important;
+  border-color: #0a58ca !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-1px) !important;
+}
+
+.capas-footer .btn:active {
+  background-color: #0a58ca !important;
+  border-color: #0a53be !important;
+  transform: translateY(0) !important;
+}
+
+.capas-footer .btn:disabled {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.capas-footer .btn:disabled:hover {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transform: none !important;
+}
+
+.capas-footer .btn i {
+  font-size: 14px !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+}
+
+.capas-footer .btn:disabled i {
+  opacity: 0.7 !important;
+}
+  

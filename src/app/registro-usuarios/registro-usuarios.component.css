@@ -1,0 +1,231 @@
+/* Estilos locales y encapsulados para registro-usuarios */
+
+/* Fondo de pantalla del registro - asegurar que cubra todo el contenido */
+/* Usar clase específica registro-view para que solo afecte a este componente */
+.login-page.login-view.registro-view {
+    background: #343A40 !important;
+    min-height: 100vh !important;
+    width: 100vw !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: 40px 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    height: auto !important;
+    /* Asegurar que el fondo cubra todo el contenido cuando hay scroll */
+    background-attachment: scroll !important;
+}
+
+/* Contenedor principal - centrado verticalmente cuando el contenido es pequeño */
+.login-page.login-view.registro-view .login-container {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 450px !important;
+    margin: auto !important;
+    padding: 20px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 1 !important;
+    min-height: calc(100vh - 80px) !important;
+}
+
+/* Formulario de registro */
+.login-box {
+    width: 100%;
+    max-width: 450px;
+}
+
+/* Header de la card - asegurar que el logo sea visible */
+.registro-header {
+    background-color: transparent !important;
+    border-bottom: 0 !important;
+    padding: 1.75rem 4.25rem !important;
+    position: relative !important;
+    border-top-left-radius: 0.25rem !important;
+    border-top-right-radius: 0.25rem !important;
+    z-index: 2 !important;
+    overflow: visible !important;
+}
+
+.registro-header img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+/* Body de la card con padding consistente */
+.registro-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 0rem 4.25rem 3rem;
+}
+
+/* Título principal */
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+/* Subtítulo descriptivo */
+.subtitle {
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+}
+
+/* Estilos del formulario */
+.registro-form .form-group {
+    margin-bottom: 1.25rem;
+}
+
+.registro-form .form-label {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.registro-form .form-control {
+    border-radius: 8px;
+    padding: 12px 16px;
+    border: 2px solid #e1e5e9;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    width: 100%;
+}
+
+.registro-form .form-control:focus {
+    border-color: #FFB717;
+    box-shadow: 0 0 0 0.2rem rgba(255, 183, 23, 0.15);
+    outline: none;
+}
+
+.registro-form .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.registro-form .form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+}
+
+/* Mensaje de validación */
+.invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #dc3545;
+}
+
+/* Contenedor de botones */
+.registro-form .row.g-3 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Botón primario del registro */
+.btn-registrar {
+    background: #FFB717;
+    color: #000;
+    border-radius: 8px;
+    border: 2px solid #000;
+    width: 100%;
+    padding: 12px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.btn-registrar:hover:not(:disabled) {
+    background: #E5A615;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-registrar:disabled {
+    background: #cccccc;
+    color: #666666;
+    border-color: #999999;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-registrar:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Botón secundario del registro */
+.btn-volver {
+    background: #000;
+    color: #fff;
+    border-radius: 8px;
+    border: 2px solid #FFB717;
+    width: 100%;
+    padding: 12px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.btn-volver:hover {
+    background: #222;
+    border-color: #E5A615;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-volver:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive: Pantallas pequeñas */
+@media (max-width: 576px) {
+    .registro-header {
+        padding: 1.5rem 2rem;
+    }
+
+    .registro-body {
+        padding: 0rem 2rem 3rem;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+}

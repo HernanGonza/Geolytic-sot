@@ -1,0 +1,63 @@
+<div class="login-page login-view">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="card card-outline card-primary">
+                <div class="card-header text-center login-header">
+                    <img width="100%" src="assets/Logotipo.png" alt="Logo"/>
+                </div>
+                <div class="card-body login-body">
+                    <img width="100%" src="assets/linea.png" alt="Divider"/>
+                    <h2 class="title">Recuperar contraseña</h2>
+                    <p class="subtitle">Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña</p>
+                    
+                    <div *ngIf="errorMessage" class="alert alert-danger text-center recupero-alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>{{ errorMessage }}
+                    </div>
+                    
+                    <form [formGroup]="form" (ngSubmit)="enviarEmail()" class="recupero-form" method="post">
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Correo Electrónico
+                            </label>
+                            <input 
+                                class="form-control" 
+                                formControlName="email" 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                placeholder="ejemplo@correo.com" 
+                                (focus)="limpiarError()"
+                                [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched"
+                                required>
+                            <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="invalid-feedback">
+                                <div *ngIf="form.get('email')?.errors?.['required']">El correo electrónico es obligatorio</div>
+                                <div *ngIf="form.get('email')?.errors?.['email']">Debe ingresar un correo electrónico válido</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-4">
+                            <div class="col-12">
+                                <button 
+                                    type="submit" 
+                                    class="btn btn-primary btn-recupero-primary"
+                                    [disabled]="form.invalid || isLoading">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    <span *ngIf="!isLoading">Enviar enlace de recuperación</span>
+                                    <span *ngIf="isLoading">Enviando...</span>
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <button 
+                                    type="button" 
+                                    (click)="volverLogin()" 
+                                    class="btn btn-secondary btn-recupero-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver al inicio de sesión
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+<app-navbar></app-navbar>
+<app-sidebar></app-sidebar>
+<div class="content-wrapper">
+    <section class="content">
+      
+        <section class="content-header">
+          <div class="container-fluid">
+            <div class="row mb-2">
+              <div class="col-sm-6">
+                <h1>Capas</h1>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                  <!-- Breadcrumb content -->
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+      <!-- Default box -->
+      <div class="abmcapas-container">
+        <div class="abmcapas-card-header">
+          <h3 class="abmcapas-card-title">Lista de Capas</h3>
+          <div class="abmcapas-filters-container">
+            <div class="abmcapas-search-container">
+              <div class="abmcapas-search-input-group">
+                <span class="abmcapas-search-icon">
+                  <i class="fas fa-search"></i>
+                </span>
+                <input 
+                  type="text" 
+                  class="abmcapas-search-input" 
+                  placeholder="Buscar capa por nombre..." 
+                  [(ngModel)]="searchTerm"
+                  (input)="filtrarCapas()">
+              </div>
+            </div>
+            <div class="abmcapas-filter-selector">
+              <select 
+                class="abmcapas-estado-select" 
+                [(ngModel)]="estadoFiltro"
+                (change)="cambiarFiltroEstado(estadoFiltro)">
+                <option value="todas">Todas las capas</option>
+                <option value="activo">Solo activas</option>
+                <option value="inactivo">Solo inactivas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      
+        <div class="abmcapas-table-wrapper">
+          <table class="abmcapas-table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Atributos</th>
+                <th>Tipo de capa</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="!datos || datos.length === 0">
+                <td colspan="5" class="abmcapas-empty">
+                  <div class="abmcapas-empty-icon">
+                    <i class="fas fa-layer-group"></i>
+                  </div>
+                  <div class="abmcapas-empty-text">No hay capas disponibles</div>
+                </td>
+              </tr>
+              <tr *ngFor="let item of datos">
+                <td>
+                  <strong>{{item.nombre}}</strong>
+                </td>
+                <td>
+                  <div class="abmcapas-attr-cell" [title]="item.atributos">
+                    {{item.atributos || 'Sin atributos'}}
+                  </div>
+                </td>
+                <td>
+                  <div class="abmcapas-tipo">
+                    <span class="abmcapas-tipo-icon" 
+                          [ngClass]="{
+                            'circle': item.type === 'circle',
+                            'line': item.type === 'line',
+                            'fill': item.type === 'fill',
+                            'raster': item.type === 'raster'
+                          }">
+                    </span>
+                    <span>{{item.type || 'N/A'}}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="abmcapas-estado-badge" 
+                        [ngClass]="normalizarEstado(item.estado) === 'activo' ? 'activo' : 'inactivo'">
+                    <i class="fas" 
+                       [ngClass]="normalizarEstado(item.estado) === 'activo' ? 'fa-check-circle' : 'fa-times-circle'">
+                    </i>
+                    {{normalizarEstado(item.estado) === 'activo' ? 'Activo' : 'Inactivo'}}
+                  </span>
+                </td>
+                <td>
+                  <div class="abmcapas-actions">
+                    <button 
+                      class="abmcapas-btn" 
+                      [ngClass]="normalizarEstado(item.estado) === 'activo' ? 'abmcapas-btn-danger' : 'abmcapas-btn-success'"
+                      (click)="normalizarEstado(item.estado) === 'activo' ? bajaItem(item) : altaItem(item)"
+                      [title]="normalizarEstado(item.estado) === 'activo' ? 'Dar de baja' : 'Dar de alta'">
+                      <i class="fas" 
+                         [ngClass]="normalizarEstado(item.estado) === 'activo' ? 'fa-arrow-down' : 'fa-arrow-up'">
+                      </i>
+                      {{ normalizarEstado(item.estado) === 'activo' ? 'Dar de Baja' : 'Dar de Alta' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="abmcapas-card-footer">Geolytic Vises</div>
+      </div>
+
+    </section>
+    <!-- /.content -->
+  </div>
+  
+<app-footer></app-footer>

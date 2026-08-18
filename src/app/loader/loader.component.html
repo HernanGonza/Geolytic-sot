@@ -1,0 +1,17 @@
+<!--
+  Loader global accesible y consistente
+  - Se muestra/oculta mediante LoaderService.isLoading$
+  - Usa SVG para nitidez en HiDPI y animación suave
+  - role="status" + aria-live informan a tecnologías asistivas
+-->
+<div class="loader-overlay" *ngIf="isLoading" role="status" aria-live="polite" aria-busy="true">
+  <div class="loader-card">
+    <!-- Spinner SVG: el círculo "track" es la base, "indicator" es el trazo animado -->
+    <svg class="loader-spinner" viewBox="0 0 50 50" aria-hidden="true">
+      <circle class="track" cx="25" cy="25" r="20" />
+      <circle class="indicator" cx="25" cy="25" r="20" />
+    </svg>
+    <div class="loader-text">Cargando...</div>
+  </div>
+</div>
+  
